@@ -35,8 +35,9 @@ class PopulateEmployeesService
     /**
      * The Pri value that makes someone an administrator on the terminal.
      *
-     * Configurable because the level is a site policy, not a protocol constant:
-     * 14 is what the terminals here use, 3 and 6 are common elsewhere.
+     * Configurable because the level is firmware-dependent, not a protocol
+     * constant: ZKTeco PUSH uses 14 for super administrator, while some older
+     * models expect 3 or 6.
      */
     public static function adminPrivilege(): int
     {

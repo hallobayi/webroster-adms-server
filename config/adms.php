@@ -88,9 +88,14 @@ return [
     |--------------------------------------------------------------------------
     |
     | The Pri value written into DATA UPDATE USERINFO for an agent whose
-    | agentes.is_device_admin flag is set. 0 is an ordinary user; 14 is what the
-    | terminals here use. It is a site policy rather than a protocol constant,
-    | so it is configurable — 3 and 6 are common on other installations.
+    | agentes.is_device_admin flag is set. 0 is an ordinary user. ZKTeco PUSH
+    | firmware uses 14 for super administrator; some older models expect 3 or 6
+    | instead, which is why this is a setting and not a constant.
+    |
+    | Verify against the terminals before changing it: run "Get user info" on
+    | the device for a PIN that is already an administrator there, then read the
+    | USER PIN=... Pri=... line in finger_log.data for that serial number. The
+    | parsed reply is only counted, not stored, but the raw body is kept there.
     |
     */
     'admin_privilege' => (int) env('ADMS_ADMIN_PRIVILEGE', 14),
