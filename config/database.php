@@ -2,6 +2,23 @@
 
 use Illuminate\Support\Str;
 
+/*
+| PHP 8.5 deprecates PDO::MYSQL_ATTR_SSL_CA in favour of Pdo\Mysql::ATTR_SSL_CA,
+| but that class only exists from 8.4 and composer.json still allows 8.2. The
+| constant is therefore looked up by name, and only when a CA is actually
+| configured — so a deployment that does not use TLS never resolves either name
+| and PHP 8.5 has nothing to warn about.
+*/
+$mysqlSslCaOption = [];
+
+if (extension_loaded('pdo_mysql') && env('MYSQL_ATTR_SSL_CA')) {
+    $sslCaAttribute = defined('Pdo\Mysql::ATTR_SSL_CA')
+        ? constant('Pdo\Mysql::ATTR_SSL_CA')
+        : constant('PDO::MYSQL_ATTR_SSL_CA');
+
+    $mysqlSslCaOption = [$sslCaAttribute => env('MYSQL_ATTR_SSL_CA')];
+}
+
 return [
 
     /*
@@ -58,9 +75,7 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-            'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+            'options' => $mysqlSslCaOption,
         ],
 
         'pgsql' => [
