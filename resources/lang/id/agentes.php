@@ -41,6 +41,17 @@ return [
     'biometrics_none' => 'Belum diambil',
     'run_request' => 'Jalankan Permintaan',
 
+    // Administrator perangkat
+    'device_admin' => 'Admin perangkat',
+    'is_admin' => 'Admin',
+    'make_admin' => 'Jadikan admin',
+    'remove_admin' => 'Hapus admin',
+    'make_admin_confirm' => 'Jadikan :name administrator di perangkat kantor ini?',
+    'remove_admin_confirm' => 'Hapus hak administrator :name di perangkat kantor ini?',
+    'admin_granted' => ':name akan menjadi administrator di :devices perangkat pada sinkronisasi berikutnya.',
+    'admin_revoked' => ':name akan menjadi pengguna biasa di :devices perangkat pada sinkronisasi berikutnya.',
+    'admin_no_devices' => 'Disimpan untuk :name, tetapi belum ada perangkat terdaftar untuk kantornya; akan diterapkan saat perangkat di kantor itu diisi.',
+
     // Pesan respons
     'office_not_found' => 'Kantor tidak ditemukan.',
     'station_missing_url' => 'Kantor ":oficina" (:idempresa/:idoficina) belum punya URL publik. Isi di form kantor.',
