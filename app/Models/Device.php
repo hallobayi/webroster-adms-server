@@ -164,6 +164,35 @@ class Device extends Model
     }
 
     /**
+     * Grant ($admin = true) or revoke device administrator rights for one
+     * employee, or a collection of them, on this terminal only.
+     *
+     * Unlike MakeAgentAdminService this does not touch agentes.is_device_admin:
+     * it is the "send it to this terminal now" half, which is why it takes the
+     * privilege as a parameter instead of reading the flag.
+     */
+    public function makeAdmin($employees, bool $admin = true)
+    {
+        if ($employees instanceof Agente) {
+            $employees = [$employees];
+        }
+
+        $privilege = $admin
+            ? PopulateEmployeesService::adminPrivilege()
+            : PopulateEmployeesService::PRIVILEGE_USER;
+
+        try {
+            $service = new PopulateEmployeesService($this);
+
+            return $service->run(collect($employees), $privilege);
+        } catch (\Exception $e) {
+            \Log::error('makeAdmin failed: ' . $e->getMessage(), ['device_id' => $this->id]);
+
+            return 0;
+        }
+    }
+
+    /**
      * Queue DATA DELETE USERINFO commands for the given employees on this device.
      * Counterpart of populate(); returns the number of commands queued.
      */

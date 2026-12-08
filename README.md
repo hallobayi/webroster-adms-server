@@ -13,8 +13,9 @@ It is built on Laravel.
   terminals whose clock has drifted.
 - 👤 **Employees (agentes)** — pulled from the station API, pushed to devices,
   and purged when they leave.
-- 🔒 **Fingerprint templates** — stored server-side and pulled from or pushed
-  to terminals on demand.
+- 🔒 **Fingerprint and face templates** — stored server-side and pulled from
+  or pushed to terminals on demand; the employee list shows what has actually
+  arrived.
 - 📟 **Device management** — register, populate, restart, and see each
   terminal's last-seen status, model and activity log.
 - 🏢 **Offices (oficinas)** — per-office timezone, station API URL and token.
@@ -316,6 +317,39 @@ confirms that a serial number exists somewhere else.
 These routes sit in the `api` group and are therefore rate limited to 60
 requests per minute per IP (see `RouteServiceProvider`). A dashboard polling
 every few seconds is fine; a tight loop is not.
+
+### Agents and biometrics
+
+Same key, same empresa scoping. Lists the empresa's agents and whether the
+terminals hold fingerprints or faces for them. Only counts and flags come back,
+never template or photo data — a template is useless outside the algorithm
+version that produced it and far too large to ship per employee.
+
+```bash
+curl -H "Authorization: Bearer wrk_..." "https://<adms-host>/api/empresa/agentes?idoficina=60&has_fingerprint=0&has_face=1&per_page=200&page=1"
+curl -H "Authorization: Bearer wrk_..." "https://<adms-host>/api/empresa/agentes/<idagente>"
+curl -X POST -H "Authorization: Bearer wrk_..." -H "Content-Type: application/json" \
+     -d '{"admin": true}' "https://<adms-host>/api/empresa/agentes/<idagente>/admin"
+```
+
+Each agent returns `is_device_admin`, `has_fingerprint`, `has_face` (a valid
+face template *or* a comparison photo), `fingerprint` (`fingers` = distinct
+finger indexes, `terminals`, `last_captured_at`) and `face`
+(`template_terminals`, `photo_terminals`, `last_captured_at`). Biometrics are
+matched by PIN (= `idagente`) across all of the empresa's terminals. The list
+has a `summary` (total / with_fingerprint / with_face / without_biometrics) that
+respects `idoficina` but ignores the `has_*` filters, and is paginated
+(`per_page` up to 1000, default 200; `meta` and `links` give paging). The
+single-agent call adds `terminals`: per serial number, which finger indexes and
+how many face templates/photos it holds. An agent of another empresa is a 404.
+
+The `POST …/admin` call queues a USERINFO update on every terminal of the
+agent's office(s) — `{"admin": false}` takes the privilege away again — and
+answers 202 with the number of devices and commands involved, because nothing
+has changed on a terminal yet. It also stores the flag, so a later roster push
+keeps admins instead of writing `Pri=0` over them. The privilege written is
+`ADMS_ADMIN_PRIVILEGE` (default 14). The same grant/revoke is on the employee
+list, as a per-agent button.
 
 ## 🧰 Artisan commands
 

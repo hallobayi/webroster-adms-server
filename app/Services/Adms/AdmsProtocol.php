@@ -91,15 +91,20 @@ final class AdmsProtocol
      * updates — there is no separate "create user" instruction in ADMS.
      *
      * Field layout is fixed by the protocol; the empty ones (Passwd, Card) and
-     * the defaults (Grp, TZ, Pri, Category) are what the terminals here expect.
+     * the defaults (Grp, TZ, Category) are what the terminals here expect.
+     *
+     * Pri is the privilege level and defaults to 0 (ordinary user). It is a
+     * parameter rather than a constant because a roster push must not demote
+     * an administrator: before agentes.is_device_admin existed, every
+     * populate() wrote Pri=0 and silently took the rights away.
      *
      * $pin and $name come from columns that are not NOT NULL, and an empty
      * field is a valid wire value here, so both are cast rather than required.
      */
-    public static function updateUserinfo(string|int|null $pin, string|int|null $name): string
+    public static function updateUserinfo(string|int|null $pin, string|int|null $name, int $privilege = 0): string
     {
         return "DATA UPDATE USERINFO PIN={$pin}\tName={$name}\tPasswd=\tCard="
-            . "\tGrp=1\tTZ=0000000100000000\tPri=0\tCategory=0";
+            . "\tGrp=1\tTZ=0000000100000000\tPri={$privilege}\tCategory=0";
     }
 
     /**

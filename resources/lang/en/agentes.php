@@ -41,6 +41,17 @@ return [
     'biometrics_none' => 'Not pulled',
     'run_request' => 'Run Request',
 
+    // Device administrator
+    'device_admin' => 'Device admin',
+    'is_admin' => 'Admin',
+    'make_admin' => 'Make admin',
+    'remove_admin' => 'Remove admin',
+    'make_admin_confirm' => 'Make :name an administrator on this office\'s devices?',
+    'remove_admin_confirm' => 'Remove :name\'s administrator rights on this office\'s devices?',
+    'admin_granted' => ':name will become an administrator on :devices device(s) at the next sync.',
+    'admin_revoked' => ':name will become a normal user on :devices device(s) at the next sync.',
+    'admin_no_devices' => 'Saved for :name, but the office has no devices yet; it will apply once devices are added there.',
+
     // Response messages
     'office_not_found' => 'Office not found.',
     'station_missing_url' => 'Office ":oficina" (:idempresa/:idoficina) has no public URL configured. Set it on the office form.',

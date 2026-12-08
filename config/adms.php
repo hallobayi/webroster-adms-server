@@ -83,6 +83,19 @@ return [
     ),
 
     /*
+    |--------------------------------------------------------------------------
+    | Device administrator privilege
+    |--------------------------------------------------------------------------
+    |
+    | The Pri value written into DATA UPDATE USERINFO for an agent whose
+    | agentes.is_device_admin flag is set. 0 is an ordinary user; 14 is what the
+    | terminals here use. It is a site policy rather than a protocol constant,
+    | so it is configurable — 3 and 6 are common on other installations.
+    |
+    */
+    'admin_privilege' => (int) env('ADMS_ADMIN_PRIVILEGE', 14),
+
+    /*
     | Guard against queueing thousands of commands in a single click.
     */
     'max_pull_commands' => (int) env('ADMS_MAX_PULL_COMMANDS', 2000),

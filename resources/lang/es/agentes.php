@@ -41,6 +41,17 @@ return [
     'biometrics_none' => 'Sin descargar',
     'run_request' => 'Ejecutar Solicitud',
 
+    // Administrador del dispositivo
+    'device_admin' => 'Admin del dispositivo',
+    'is_admin' => 'Admin',
+    'make_admin' => 'Hacer admin',
+    'remove_admin' => 'Quitar admin',
+    'make_admin_confirm' => '¿Hacer a :name administrador en los dispositivos de esta oficina?',
+    'remove_admin_confirm' => '¿Quitar los derechos de administrador de :name en los dispositivos de esta oficina?',
+    'admin_granted' => ':name será administrador en :devices dispositivo(s) en la próxima sincronización.',
+    'admin_revoked' => ':name será un usuario normal en :devices dispositivo(s) en la próxima sincronización.',
+    'admin_no_devices' => 'Guardado para :name, pero la oficina aún no tiene dispositivos; se aplicará cuando se agreguen.',
+
     // Mensajes de respuesta
     'office_not_found' => 'Oficina no encontrada.',
     'station_missing_url' => 'La oficina ":oficina" (:idempresa/:idoficina) no tiene URL pública configurada. Configúrela en el formulario de la oficina.',

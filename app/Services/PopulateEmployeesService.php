@@ -15,6 +15,12 @@ class PopulateEmployeesService
     protected AdmsCommandService $commands;
 
     /**
+     * Privilege level for an ordinary user. Anything above this is an
+     * administrator; see adminPrivilege().
+     */
+    public const PRIVILEGE_USER = 0;
+
+    /**
      * Bind the service to the device whose roster is being pushed.
      *
      * @author XMindware
@@ -27,13 +33,36 @@ class PopulateEmployeesService
     }
 
     /**
+     * The Pri value that makes someone an administrator on the terminal.
+     *
+     * Configurable because the level is a site policy, not a protocol constant:
+     * 14 is what the terminals here use, 3 and 6 are common elsewhere.
+     */
+    public static function adminPrivilege(): int
+    {
+        return (int) config('adms.admin_privilege', 14);
+    }
+
+    /**
+     * The privilege to send for one employee, from the stored flag.
+     */
+    public static function privilegeFor(Agente $employee): int
+    {
+        return $employee->is_device_admin ? self::adminPrivilege() : self::PRIVILEGE_USER;
+    }
+
+    /**
      * Queue the office's employees into device_commands, ready for the terminal
      * to collect on its next poll.
+     *
+     * $privilege overrides the stored flag for every employee in the call —
+     * Device::makeAdmin() uses it to grant or revoke rights on one terminal
+     * without rewriting the agents first.
      *
      * @author XMindware
      * @link https://github.com/hallobayi/webroster-adms-server/blob/main/app/Services/PopulateEmployeesService.php
      */
-    public function run($employees = null): int
+    public function run($employees = null, ?int $privilege = null): int
     {
         Log::info('PopulateEmployeesService', ['job' => self::class]);
 
@@ -59,7 +88,11 @@ class PopulateEmployeesService
             // PIN, so this covers both a new hire and a renamed one.
             $command = $this->commands->queue(
                 $this->device,
-                AdmsProtocol::updateUserinfo($employee->idagente, $employee->fullname),
+                AdmsProtocol::updateUserinfo(
+                    $employee->idagente,
+                    $employee->fullname,
+                    $privilege ?? self::privilegeFor($employee)
+                ),
                 AdmsProtocol::TYPE_USERINFO_UPSERT
             );
 
